@@ -1,0 +1,37 @@
+# tour.txt - visits every screen once, for screenshots (make previews).
+# Each line: <ticks> <hand mm or -> [S = swipe, M = motion, B = BOOT]
+120 -          # boot, then the title                    png 60
+30 200         # hold-to-play bar half full               png 150
+30 -
+8 - S          # swipe: menu
+1 -
+40 200         # resting on SCORES, dwell bar filling     png 229
+8 200 S        # swipe picks it
+1 200
+30 200         # top five                                 png 268
+8 200 S        # back to the menu
+1 200
+40 140         # hand moves to SETTINGS
+8 140 S
+1 140
+30 140         # settings                                 png 356
+1 - B          # BOOT: back to the menu
+20 -
+40 260         # CALIBRATE
+8 260 S
+1 260
+60 80          # holding LOW, hold bar filling            png 486
+1 - B
+30 -
+40 320         # PLAY
+8 320 S
+1 320
+150 200        # flying the cave entrance                 png 716
+100 -          # hand gone: "Show your hand"              png 816
+100 200        # hand back: countdown                     png 900
+120 200
+1 200 B        # pause                                    png 1067
+30 200
+1 200 B        # resume: countdown, then flying again
+200 200
+200 600        # hand high: into the roof, results        png 1300, 1468

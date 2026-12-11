@@ -8,8 +8,12 @@
 #define HASH_STRIP 8
 
 static const sprite_t *const WALL[3] = { &SPR_WALL_CAVE, &SPR_WALL_MINE, &SPR_WALL_LAVA };
-static const uint16_t BG[3]   = { RGB(20, 24, 44), RGB(30, 22, 48), RGB(52, 14, 14) };
-static const uint16_t EDGE[3] = { RGB(217, 160, 102), RGB(190, 120, 230), RGB(255, 138, 30) };
+#define BG_CAVE  RGB(20, 24, 44)
+#define BG_MINE  RGB(30, 22, 48)
+#define BG_LAVA  RGB(52, 14, 14)
+#define EDGE_MINE RGB(190, 120, 230)
+static const uint16_t BG[3]   = { BG_CAVE, BG_MINE, BG_LAVA };
+static const uint16_t EDGE[3] = { RGB(217, 160, 102), EDGE_MINE, RGB(255, 138, 30) };
 
 static int scroll_px(const run_t *r) { return (int)(r->scroll / FX_ONE); }
 
@@ -134,4 +138,24 @@ uint32_t render_frame_hash(const game_t *g)
         }
     }
     return hash;
+}
+
+int render_palette(uint16_t *out, int max)
+{
+    static const uint16_t EXTRA[] = {
+        BG_CAVE, BG_MINE, BG_LAVA,
+        RGB(217, 160, 102), EDGE_MINE, RGB(255, 138, 30),
+        C_BLACK, C_WHITE, C_GREY, C_DIM, C_PANEL, C_EDGE, C_CYAN, C_YELLOW, C_RED, C_LIME,
+    };
+    int n = 0;
+    for (int i = 0; i < 16 && n < max; i++)
+        out[n++] = g_palette[i];
+    for (unsigned i = 0; i < sizeof EXTRA / sizeof EXTRA[0] && n < max; i++) {
+        int seen = 0;
+        for (int k = 0; k < n; k++)
+            seen |= out[k] == EXTRA[i];
+        if (!seen)
+            out[n++] = EXTRA[i];
+    }
+    return n;
 }

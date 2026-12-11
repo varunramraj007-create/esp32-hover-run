@@ -79,8 +79,8 @@ static void title(strip_t *s, const game_t *g)
     draw_sprite(s, &SPR_HAND, (SCREEN_W - SPR_HAND.w) / 2, 158, 0, 0);
     render_text_centre(s, 176, "RAISE HAND TO PLAY", C_WHITE, 2);
     if (g->armed && g->up_ticks)
-        render_bar(s, 60, 195, 120, 6, (int)g->up_ticks, TITLE_HOLD, C_YELLOW);
-    render_text_centre(s, 206, "swipe for menu", C_GREY, 1);
+        render_bar(s, 60, 194, 120, 6, (int)g->up_ticks, TITLE_HOLD, C_YELLOW);
+    render_text_centre(s, 208, "swipe for menu", C_GREY, 1);
     if (g->save.best) {
         render_utoa(g->save.best, buf + 5);
         render_text_centre(s, 222, buf, C_YELLOW, 1);

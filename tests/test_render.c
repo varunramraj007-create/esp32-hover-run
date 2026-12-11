@@ -169,6 +169,27 @@ static void scene_hashes(uint32_t out[N_SCENES])
     }
 }
 
+static void test_palette_covers_every_pixel(void)
+{
+    uint16_t pal[64];
+    int n = render_palette(pal, 64);
+    CHECK(n > 16 && n <= 32);
+    int missing = 0;
+    for (int sc = 0; sc < N_SCENES; sc++) {
+        static game_t g;
+        scene(&g, sc);
+        render_with(&g, 24, g_frame_a);
+        for (int i = 0; i < SCREEN_W * SCREEN_H; i++) {
+            int found = 0;
+            for (int k = 0; k < n && !found; k++)
+                found = pal[k] == g_frame_a[i];
+            if (!found && missing++ < 3)
+                printf("  colour %04x in scene %s is not in the palette\n", g_frame_a[i], SCENE_NAMES[sc]);
+        }
+    }
+    CHECK_INT(missing, 0);
+}
+
 static void test_scenes_differ(void)
 {
     uint32_t h[N_SCENES];
@@ -250,6 +271,7 @@ int main(int argc, char **argv)
     test_scene_screens();
     test_strip_equivalence();
     test_scenes_differ();
+    test_palette_covers_every_pixel();
     test_determinism();
     golden(update);
     return TEST_REPORT("test_render");

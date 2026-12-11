@@ -15,4 +15,8 @@ void render_strip(const game_t *g, int y0, int h, uint16_t *out);
 /* FNV-1a over a full-frame render, for golden tests and determinism. */
 uint32_t render_frame_hash(const game_t *g);
 
+/* Every colour render_strip can produce (the sprite palette first), for the
+ * laptop GIF writer. Returns the count, at most max. */
+int render_palette(uint16_t *out, int max);
+
 #endif /* RENDER_H */
