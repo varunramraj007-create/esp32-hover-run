@@ -1,0 +1,129 @@
+menu "Hover Run"
+
+    menu "Screen (ST7789 240x240)"
+        config HR_PIN_SCLK
+            int "SCK / SCL pin"
+            default 18
+        config HR_PIN_MOSI
+            int "MOSI / SDA pin"
+            default 23
+        config HR_PIN_RST
+            int "RES (reset) pin"
+            default 17
+        config HR_PIN_DC
+            int "DC pin"
+            default 16
+        config HR_PIN_CS
+            int "CS pin (-1 if the module has no CS)"
+            default 5
+            range -1 39
+        config HR_PIN_BL
+            int "BLK (backlight) pin (-1 = always on)"
+            default 4
+            range -1 39
+        config HR_PIN_TE
+            int "TE (tearing effect) pin (-1 = not connected)"
+            default -1
+            range -1 39
+            help
+                Most cheap modules don't break out TE. If yours does, connect it
+                (GPIO 19 is free) and frames will start in step with the panel.
+
+        choice HR_SPI_SPEED
+            prompt "SPI clock"
+            default HR_SPI_40MHZ
+            help
+                40 MHz is safe for unknown modules. Try 80 MHz at the bench: a
+                faster transfer makes any tearing smaller. 80 MHz needs the default
+                SCK/MOSI/CS pins (18/23/5, the SPI3 IO_MUX pins); other pins are
+                limited to 40 MHz.
+            config HR_SPI_20MHZ
+                bool "20 MHz"
+            config HR_SPI_40MHZ
+                bool "40 MHz"
+            config HR_SPI_80MHZ
+                bool "80 MHz"
+        endchoice
+        config HR_SPI_MHZ
+            int
+            default 20 if HR_SPI_20MHZ
+            default 80 if HR_SPI_80MHZ
+            default 40
+
+        choice HR_SPI_MODE
+            prompt "SPI mode"
+            default HR_SPI_MODE_AUTO
+            help
+                Auto picks mode 3 when CS is -1 (modules without a CS pin need it)
+                and mode 0 otherwise.
+            config HR_SPI_MODE_AUTO
+                bool "Auto (3 without CS, 0 with CS)"
+            config HR_SPI_MODE_0
+                bool "Mode 0"
+            config HR_SPI_MODE_3
+                bool "Mode 3"
+        endchoice
+        config HR_INVERT_COLORS
+            bool "Invert colours (most IPS ST7789 modules need this)"
+            default y
+        config HR_X_GAP
+            int "X offset of the 240x240 window in panel memory"
+            default 0
+        config HR_Y_GAP
+            int "Y offset of the 240x240 window in panel memory"
+            default 0
+        config HR_PANEL_REFRESH
+            hex "Panel refresh (ST7789 FRCTRL2 value; 0x0F = 60 Hz)"
+            default 0x0F
+            range 0x00 0x1F
+        config HR_STRIP_LINES
+            int "Lines per DMA strip"
+            default 24
+            range 8 60
+        config HR_TARGET_FPS
+            int "Target frames per second (game logic always runs at 60 Hz)"
+            default 30
+            range 10 60
+    endmenu
+
+    menu "Sensors"
+        config HR_PIN_TRIG
+            int "HC-SR04 TRIG pin"
+            default 21
+            range 0 33
+        config HR_PIN_ECHO
+            int "HC-SR04 ECHO pin (through the 1k/2k divider)"
+            default 35
+            range 0 39
+            help
+                ECHO is a 5 V signal: wire it through 1 kOhm to this pin, with
+                2 kOhm from this pin to GND, so the pin sees about 3.3 V.
+        config HR_PIN_LDR
+            int "Light sensor (LDR) pin on ADC1, -1 = none"
+            default 34
+            range -1 39
+            help
+                LDR from 3V3 to this pin, 10 kOhm from this pin to GND. ADC1
+                pins only: 32-39. Without it, pick menu items by resting your hand.
+        config HR_PIN_PIR
+            int "Motion sensor (HC-SR501) OUT pin, -1 = none"
+            default 39
+            range -1 39
+        config HR_PIN_BOOT
+            int "BOOT button pin (pause / back)"
+            default 0
+            range 0 39
+        config HR_SONAR_PERIOD_MS
+            int "Sonar reading every (ms)"
+            default 30
+            range 25 100
+            help
+                The HC-SR04 needs about 25 ms between pings for old echoes to die out.
+    endmenu
+
+    config HR_PIN_BUZZER
+        int "Passive buzzer pin (-1 = no sound)"
+        default 22
+        range -1 39
+
+endmenu
