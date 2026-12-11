@@ -1,0 +1,13 @@
+.superpowers/
+build/
+sdkconfig
+sdkconfig.old
+tests/bin/
+host/out/
+host/player
+host/*.so
+host/*.o
+__pycache__/
+*.pyc
+managed_components/
+dependencies.lock

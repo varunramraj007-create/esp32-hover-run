@@ -1,0 +1,4 @@
+# Hover Run - ESP-IDF 5.4 project.
+cmake_minimum_required(VERSION 3.16)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(hover_run)
