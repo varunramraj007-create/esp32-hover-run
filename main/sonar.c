@@ -26,13 +26,14 @@ static int64_t s_rise;            /* time of the rising edge, 0 = none yet */
 static uint8_t s_open;            /* a ping is waiting for its echo */
 static int16_t s_mm = -1;
 static uint8_t s_fresh;
-static uint32_t s_count;
+static uint32_t s_echoes;         /* real echoes only, for the log */
 
 static void IRAM_ATTR publish(int16_t mm)
 {
     s_mm = mm;
     s_fresh = 1;
-    s_count++;
+    if (mm >= 0)
+        s_echoes++;               /* timeouts don't count: an unwired sensor logs 0/s */
 }
 
 static void IRAM_ATTR on_echo(void *arg)
@@ -99,8 +100,8 @@ void sonar_latest(int16_t *mm, uint8_t *fresh)
 uint32_t sonar_take_count(void)
 {
     portENTER_CRITICAL(&s_lock);
-    uint32_t n = s_count;
-    s_count = 0;
+    uint32_t n = s_echoes;
+    s_echoes = 0;
     portEXIT_CRITICAL(&s_lock);
     return n;
 }

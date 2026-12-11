@@ -44,6 +44,7 @@ typedef struct {
     uint8_t cal_step;
     uint16_t cal_hold;
     int16_t cal_ref, cal_near;
+    int16_t cal_start;      /* hand mm when LOW began (-1 = none): LOW must move away first */
     uint8_t boot_prev;
     uint32_t up_ticks;      /* ticks the hand has been up (menus sense) */
     uint16_t timer;         /* demo: ticks since the demo drone crashed */

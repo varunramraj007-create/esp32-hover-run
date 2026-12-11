@@ -28,6 +28,8 @@ typedef struct {
 
 void run_init(run_t *r, uint32_t seed);
 uint16_t run_step(run_t *r, fx_t target_y, int shield_pressed);
+/* Countdown: the drone follows the hand; no scrolling, collisions or shield. */
+void run_hover(run_t *r, fx_t target_y);
 int run_metres(const run_t *r);
 uint32_t run_score(const run_t *r);
 fx_t run_speed(const run_t *r);

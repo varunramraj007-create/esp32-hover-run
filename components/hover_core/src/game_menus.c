@@ -138,7 +138,11 @@ static void cal_record(game_t *g, int mm)
 static void cal_measure(game_t *g, const input_t *in)
 {
     int mm = hand_mm(&g->hand);
-    if (!in->up || (g->cal_step == CAL_HIGH && abs(mm - g->cal_near) <= CAL_MOVE_MM)) {
+    if (!in->up || abs(mm - g->cal_start) > CAL_MOVE_MM)
+        g->cal_start = -1;                 /* the hand left or moved: LOW may start */
+    int waiting_low = g->cal_step == CAL_LOW && g->cal_start >= 0;
+    int too_close = g->cal_step == CAL_HIGH && abs(mm - g->cal_near) <= CAL_MOVE_MM;
+    if (!in->up || waiting_low || too_close) {
         g->cal_hold = 0;
         return;
     }
@@ -168,5 +172,6 @@ void game_calibrate_tick(game_t *g, const input_t *in)
     } else {
         g->cal_step = CAL_LOW;
         g->cal_hold = 0;
+        g->cal_start = (int16_t)(in->up ? hand_mm(&g->hand) : -1);
     }
 }

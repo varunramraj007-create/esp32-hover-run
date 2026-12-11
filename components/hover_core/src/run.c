@@ -43,6 +43,8 @@ static void steer(run_t *r, fx_t target)
     r->y = clampfx(r->y + r->vy, FX(PLAY_TOP), FX(PLAY_BOTTOM - DRONE_H));
 }
 
+void run_hover(run_t *r, fx_t target_y) { steer(r, target_y); }
+
 static uint16_t shield_step(run_t *r, int pressed)
 {
     uint16_t ev = 0;

@@ -95,7 +95,7 @@ static void scene(game_t *g, int which)
         hold(g, which == SC_CALIBRATE ? 80 : pick_mm[which], 30);
         return;
     }
-    hold(g, 200, TITLE_HOLD);              /* run starts */
+    hold(g, 200, TITLE_HOLD + COUNTDOWN_TICKS);   /* 3-2-1, then the run starts */
     hold(g, 200, 30);
     if (which == SC_PAUSE) {
         tick(g, 200, ROOM, 1);

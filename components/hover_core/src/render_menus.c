@@ -172,7 +172,7 @@ static void countdown(strip_t *s, const game_t *g)
 {
     char n[2] = { (char)('3' - g->scr_ticks * 3 / COUNTDOWN_TICKS), '\0' };
     render_text_centre(s, 80, n, C_YELLOW, 6);
-    render_text_centre(s, 132, "get ready", C_WHITE, 1);
+    render_text_centre(s, 132, "steer into the gap", C_WHITE, 1);
 }
 
 static void results(strip_t *s, const game_t *g)

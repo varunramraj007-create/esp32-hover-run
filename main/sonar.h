@@ -8,6 +8,6 @@
 esp_err_t sonar_init(void);
 /* Latest distance (-1 = no echo); *fresh is 1 once per new measurement. */
 void sonar_latest(int16_t *mm, uint8_t *fresh);
-uint32_t sonar_take_count(void);   /* measurements since the last call (for the log) */
+uint32_t sonar_take_count(void);   /* echoes (not timeouts) since the last call, for the log */
 
 #endif /* SONAR_H */

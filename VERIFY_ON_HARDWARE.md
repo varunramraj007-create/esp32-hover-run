@@ -1,6 +1,6 @@
 # Verify on hardware
 
-Everything that can be tested without a board already is (425 host checks, a fairness test
+Everything that can be tested without a board already is (447 host checks, a fairness test
 over 200 caves, the laptop window, a clean firmware build). These are the things only the
 real parts can show. Tick them off at the bench and note the values that worked.
 
@@ -8,7 +8,10 @@ real parts can show. Tick them off at the bench and note the values that worked.
 
 - [ ] **Divider fitted** (1 kΩ + 2 kΩ) before ECHO touches GPIO 35. Measured on GPIO 35 with
       ECHO high: ______ V (should be 3.0–3.4 V).
-- [ ] Log shows `sonar` about 33/s. Value: ______ /s
+- [ ] Log shows `sonar` about 33/s with the sensor facing the ceiling. Value: ______ /s
+- [ ] **Unplug ECHO:** the log drops to `sonar 0/s`. Plug it back in.
+- [ ] No hand at the default 30 ms period: `hand -1` and no phantom readings. If there are,
+      period that fixed it: ______ ms
 - [ ] Log `hand` follows a flat palm: 5 cm ≈ ______ mm, 20 cm ≈ ______ mm, 35 cm ≈ ______ mm
       (within about 1 cm).
 - [ ] No hand → `hand -1` within about 1.5 s, and the run shows "Show your hand".

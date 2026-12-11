@@ -130,7 +130,8 @@ Every 5 seconds the log prints a line like this (your numbers will differ):
 I (5420) hover: fps 30  frame 24.8 ms  draw 6.4 ms  spi wait 17.6 ms  sonar 33/s  hand 182 mm  light 2900  stack free 5000
 ```
 
-- `sonar` should be about 33 readings a second. 0 means TRIG or ECHO isn't connected.
+- `sonar` counts echoes that came back, about 33 a second when anything (even the ceiling)
+  is within 4 m above the sensor. 0 means TRIG, ECHO or the divider isn't connected.
 - `hand` is the filtered distance in mm, or `-1` with no hand. Move your hand and watch it
   follow. It's the quickest way to check the sonar and the divider.
 - `light` is the LDR level (0–4095). It should dip sharply when you swipe; swipes need
@@ -144,9 +145,9 @@ I (5420) hover: fps 30  frame 24.8 ms  draw 6.4 ms  spi wait 17.6 ms  sonar 33/s
 
 | You see | Try |
 |---|---|
-| **"Show your hand" all the time**, log says `sonar 0/s` | TRIG/ECHO swapped or loose; HC-SR04 VCC must be on **VIN (5 V)**, not 3V3 |
-| `sonar 33/s` but `hand -1` | the divider is wrong (check 1 kΩ on top, 2 kΩ to GND), or something above the sensor is closer than 2 cm / farther than 60 cm. Try a flat palm 15 cm up |
-| **Drone jumpy** | a ceiling fan, a sleeve or a tilted hand scatter the echo: palm flat and level, sleeve back. Re-run Calibrate. A shorter sonar period in menuconfig doesn't help: the sensor needs ~25 ms between pings |
+| **"Show your hand" all the time**, log says `sonar 0/s` (no echoes at all) | TRIG/ECHO swapped or loose; HC-SR04 VCC must be on **VIN (5 V)**, not 3V3 |
+| `sonar 33/s` but `hand -1` | echoes arrive but none from a hand: nothing is between 2 and 60 cm above the sensor. Try a flat palm 15 cm up, held level |
+| **Drone jumpy** | a ceiling fan, a sleeve or a tilted hand scatter the echo: palm flat and level, sleeve back. Re-run Calibrate. If it twitches with no hand near, try a longer sonar period in menuconfig (50–60 ms): old echoes may be arriving late |
 | **Drone only reaches part of the screen** | re-run Calibrate with your real low and high |
 | **Shields fire by themselves** | the steering hand's shadow reaches the LDR: move it farther away (20+ cm). Flickering lights can do it too |
 | **Swipes do nothing** | the room is too dark (swipes switch off when the light is low; rest your hand to pick menu items instead), or the LDR is on a non-ADC1 pin (the log says so). Swipe closer and quicker: about a quarter of a second |

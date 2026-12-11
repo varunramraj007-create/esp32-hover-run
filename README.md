@@ -4,7 +4,7 @@
 ![ESP32](https://img.shields.io/badge/board-ESP32%20DevKit%20V1-E7352C)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.4-blue)
 ![Screen](https://img.shields.io/badge/screen-ST7789%20240%C3%97240-0A7E8C)
-![Tests](https://img.shields.io/badge/host%20tests-425%20checks-brightgreen)
+![Tests](https://img.shields.io/badge/host%20tests-447%20checks-brightgreen)
 
 ![Hover Run: the cave, the crystal mine and the lava tubes, flown by the autopilot](docs/media/hover-run.gif)
 
@@ -21,7 +21,7 @@ It's an original game written for this board: original rules, pixel art and soun
 hand calibration are saved on the board.
 
 > **Status:** builds without warnings on ESP-IDF 5.4.4 (with every sensor, and with the
-> optional ones turned off). All 425 host-test checks and 17 Python tests pass, and the
+> optional ones turned off). All 447 host-test checks and 17 Python tests pass, and the
 > autopilot (with simulated sensor lag and jitter) reaches 2,000 m on all 200 test caves, so
 > the cave is always flyable. Not yet tried on a real board:
 > [VERIFY_ON_HARDWARE.md](VERIFY_ON_HARDWARE.md) lists what to check.
@@ -144,8 +144,9 @@ hand. If the screen looks wrong or the drone won't respond, see
 | Walk up to it (PIR) | — | wakes the demo screen |
 | BOOT button | pause | back |
 
-- **Start:** on the title, raise your hand over the sonar and hold it for a moment. Swipe
-  for the menu instead.
+- **Start:** on the title, raise your hand over the sonar and hold it for a moment (or pick
+  PLAY in the menu). A 3-2-1 countdown follows, with the drone already following your hand,
+  so you can line it up with the gap before the cave moves.
 - **Steer:** the drone follows your hand's height, limited to a top speed so sensor jitter
   doesn't shake it. Touching the cave wall or a crystal ends the run.
 - **Shield:** a swipe lights the shield for 1.5 s. Crystals and lava bubbles break against
@@ -155,7 +156,8 @@ hand. If the screen looks wrong or the drone won't respond, see
 - **Hand gone?** If the sensor loses your hand mid-run, the game freezes and says "Show
   your hand". Bring it back and a 3-2-1 countdown restarts the run. After 30 s it gives up and
   shows your score.
-- **Settings:** sound, the engine hum (off by default), and brightness in 5 steps.
+- **Settings:** sound, the engine hum (off by default; its pitch follows the drone's
+  height), and brightness in 5 steps.
 - **Idle:** after 90 s with nobody there, the autopilot flies a dimmed demo until a hand,
   BOOT or the PIR wakes it.
 
@@ -235,7 +237,7 @@ in `~/.hover_run_save`.
 wsl make -C tests
 ```
 
-The command runs 12 test programs (425 checks) covering:
+The command runs 12 test programs (447 checks) covering:
 - the hand filter (median, out-of-range readings, losing the hand) and calibration checks
 - the swipe detector: quick dips fire, slow dimming, lights off and a dark room don't
 - the cave generator over 300 seeds, and the flight and shield rules

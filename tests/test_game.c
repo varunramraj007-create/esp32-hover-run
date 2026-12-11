@@ -1,4 +1,5 @@
 /* test_game.c - screens and hand-driven menus, driven by sensor values. */
+#include <stdlib.h>
 #include "test_util.h"
 #include "game.h"
 
@@ -58,6 +59,8 @@ static void test_hold_to_play(void)
     hold(200, TITLE_HOLD - 1);
     CHECK_INT(g.scr, SCR_TITLE);
     hold(200, 1);
+    CHECK_INT(g.scr, SCR_COUNTDOWN);    /* every run starts with 3-2-1 */
+    hold(200, COUNTDOWN_TICKS);
     CHECK_INT(g.scr, SCR_RUN);
 }
 
@@ -88,13 +91,13 @@ static void test_swipe_selects_and_boot_backs_out(void)
     CHECK_INT(g.cursor, MENU_PLAY);
     hold(320, 25);
     swipe(320);
-    CHECK_INT(g.scr, SCR_RUN);
+    CHECK_INT(g.scr, SCR_COUNTDOWN);
 }
 
 static void start_run(void)
 {
     fresh_title();
-    hold(200, TITLE_HOLD);
+    hold(200, TITLE_HOLD + COUNTDOWN_TICKS);
 }
 
 static void test_hand_lost_and_countdown(void)
@@ -179,7 +182,7 @@ static void test_results_wait_for_hand_to_leave(void)
     hold(300, 2);
     CHECK_INT(g.scr, SCR_TITLE);
     hold(300, TITLE_HOLD + 2);          /* keep holding: next run starts */
-    CHECK_INT(g.scr, SCR_RUN);
+    CHECK_INT(g.scr, SCR_COUNTDOWN);
 }
 
 static void test_demo_and_wake(void)
@@ -257,6 +260,84 @@ static void test_settings(void)
     CHECK_INT(g.scr, SCR_MENU);
 }
 
+static void test_run_start_countdown_steers_without_scrolling(void)
+{
+    fresh_title();
+    hold(600, TITLE_HOLD);              /* "raise hand to play", hand high */
+    CHECK_INT(g.scr, SCR_COUNTDOWN);
+    fx_t y0 = g.run.y;
+    hold(600, 60);
+    CHECK_INT(g.run.scroll, 0);
+    CHECK(g.run.y < y0);                /* the drone follows the hand up */
+    CHECK_INT(g.run.crashed, 0);
+    hold(200, COUNTDOWN_TICKS);         /* the player lines up with the gap */
+    CHECK_INT(g.scr, SCR_RUN);
+    hold(200, 120);
+    CHECK_INT(g.scr, SCR_RUN);
+    CHECK(g.run.scroll > 0);
+}
+
+static void test_menu_play_gets_a_countdown(void)
+{
+    fresh_title();
+    swipe(NO_HAND);
+    hold(320, DWELL_TICKS + 10);        /* rest on PLAY, the top item */
+    CHECK_INT(g.scr, SCR_COUNTDOWN);
+    hold(320, COUNTDOWN_TICKS / 2);
+    hold(200, COUNTDOWN_TICKS / 2 + 120);
+    CHECK_INT(g.scr, SCR_RUN);
+}
+
+static void test_resume_lines_up_the_drone(void)
+{
+    start_run();
+    hold(200, 60);
+    hold(NO_HAND, HAND_LOST_TICKS + 2);
+    CHECK_INT(g.scr, SCR_HAND_LOST);
+    hold(110, HAND_BACK_TICKS + 1);     /* back, but much lower */
+    CHECK_INT(g.scr, SCR_COUNTDOWN);
+    fx_t frozen = g.run.scroll;
+    hold(110, COUNTDOWN_TICKS - 20);
+    CHECK_INT(g.run.scroll, frozen);
+    fx_t target = hand_target_y(&g.hand, g.save.calib);
+    CHECK(abs(g.run.y - target) <= FX(1));
+}
+
+static void test_pause_with_a_low_hand_stays_paused(void)
+{
+    start_run();
+    hold(120, 30);
+    press_boot(120);
+    CHECK_INT(g.scr, SCR_PAUSE);
+    hold(120, DWELL_TICKS * 3);         /* the hand was already there: no pick */
+    CHECK_INT(g.scr, SCR_PAUSE);
+}
+
+static void test_calibrate_ignores_the_hand_that_picked_it(void)
+{
+    fresh_title();
+    swipe(NO_HAND);
+    hold(260, DWELL_TICKS + 10);        /* rest on CALIBRATE */
+    CHECK_INT(g.scr, SCR_CALIBRATE);
+    hold(260, CAL_HOLD_TICKS * 2);
+    CHECK_INT(g.cal_step, CAL_LOW);     /* still waiting for the low hand */
+    hold(70, CAL_HOLD_TICKS + 5);
+    CHECK_INT(g.cal_step, CAL_HIGH);
+    CHECK_INT(g.cal_near, 70);
+}
+
+static void test_hum_follows_height(void)
+{
+    start_run();
+    g.save.hum_on = 1;
+    hold(150, 40);
+    uint16_t low = g.sound.hum_hz;
+    hold(260, 40);
+    uint16_t high = g.sound.hum_hz;
+    CHECK(low > 0);
+    CHECK(high > low);                  /* higher drone, higher pitch */
+}
+
 int main(void)
 {
     test_boot_then_title();
@@ -271,5 +352,11 @@ int main(void)
     test_demo_and_wake();
     test_calibrate();
     test_settings();
+    test_run_start_countdown_steers_without_scrolling();
+    test_menu_play_gets_a_countdown();
+    test_resume_lines_up_the_drone();
+    test_pause_with_a_low_hand_stays_paused();
+    test_calibrate_ignores_the_hand_that_picked_it();
+    test_hum_follows_height();
     return TEST_REPORT("test_game");
 }

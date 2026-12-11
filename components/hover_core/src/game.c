@@ -4,7 +4,7 @@
 #include "tuning.h"
 
 #define HUM_BASE_HZ  150
-#define HUM_SPAN_HZ  4      /* per fx/tick above the starting speed */
+#define HUM_PX_HZ    2      /* per pixel above the lowest drone position */
 #define DEMO_PCT     10
 
 static int hand_up(const game_t *g)
@@ -23,6 +23,7 @@ void game_go(game_t *g, screen_t scr)
     g->away = 0;
     g->cal_step = CAL_LOW;
     g->cal_hold = 0;
+    g->cal_start = (int16_t)(hand_up(g) ? hand_mm(&g->hand) : -1);
 }
 
 void game_play(game_t *g, sfx_t sfx)
@@ -50,11 +51,19 @@ void game_init(game_t *g, const save_t *loaded, uint32_t seed)
     game_play(g, SFX_BOOT);
 }
 
+static void countdown(game_t *g)
+{
+    game_go(g, SCR_COUNTDOWN);
+    game_play(g, SFX_BEEP);
+}
+
+static void pause(game_t *g) { game_go_list(g, SCR_PAUSE, PAUSE_COUNT); }
+
+/* Every run starts with the 3-2-1, so the player can line the drone up. */
 void game_start_run(game_t *g)
 {
     run_init(&g->run, rng_next(&g->seeds));
-    game_go(g, SCR_RUN);
-    game_play(g, SFX_GO);
+    countdown(g);
 }
 
 void game_end_run(game_t *g)
@@ -87,12 +96,6 @@ int game_idle_check(game_t *g, const input_t *in)
     return 0;
 }
 
-static void countdown(game_t *g)
-{
-    game_go(g, SCR_COUNTDOWN);
-    game_play(g, SFX_BEEP);
-}
-
 static void title_tick(game_t *g, const input_t *in)
 {
     if (game_idle_check(g, in))
@@ -108,7 +111,7 @@ static void title_tick(game_t *g, const input_t *in)
 static void run_tick(game_t *g, const input_t *in)
 {
     if (in->boot) {
-        game_go(g, SCR_PAUSE);
+        pause(g);
         return;
     }
     if (!hand_present(&g->hand)) {
@@ -124,7 +127,7 @@ static void run_tick(game_t *g, const input_t *in)
 static void hand_lost_tick(game_t *g, const input_t *in)
 {
     if (in->boot)
-        game_go(g, SCR_PAUSE);
+        pause(g);
     else if (hand_present(&g->hand) && g->up_ticks >= HAND_BACK_TICKS)
         countdown(g);
     else if (g->scr_ticks >= HAND_GONE_QUIT)
@@ -134,10 +137,15 @@ static void hand_lost_tick(game_t *g, const input_t *in)
 static void countdown_tick(game_t *g, const input_t *in)
 {
     if (in->boot) {
-        game_go(g, SCR_PAUSE);
-    } else if (!hand_present(&g->hand)) {
+        pause(g);
+        return;
+    }
+    if (!hand_present(&g->hand)) {
         game_go(g, SCR_HAND_LOST);
-    } else if (g->scr_ticks >= COUNTDOWN_TICKS) {
+        return;
+    }
+    run_hover(&g->run, hand_target_y(&g->hand, g->save.calib));
+    if (g->scr_ticks >= COUNTDOWN_TICKS) {
         game_go(g, SCR_RUN);
         game_play(g, SFX_GO);
     } else if (g->scr_ticks % (COUNTDOWN_TICKS / 3) == 0) {
@@ -227,8 +235,9 @@ void game_tick(game_t *g, const sense_t *s, tone_fn tone, void *ctx)
     g->scr_ticks++;
     dispatch(g, &in);
     uint16_t hum = 0;
-    if (g->scr == SCR_RUN && g->save.hum_on)
-        hum = (uint16_t)(HUM_BASE_HZ + (run_speed(&g->run) - SPEED_START) * HUM_SPAN_HZ);
+    if (g->scr == SCR_RUN && g->save.hum_on)       /* pitch follows the drone's height */
+        hum = (uint16_t)(HUM_BASE_HZ +
+                         (PLAY_TOP + PLAY_H - DRONE_H - FX_TO_PX(g->run.y)) * HUM_PX_HZ);
     sound_set_hum(&g->sound, hum);
     sound_tick(&g->sound, tone, ctx);
 }

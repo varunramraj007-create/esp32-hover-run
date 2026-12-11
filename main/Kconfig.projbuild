@@ -118,7 +118,9 @@ menu "Hover Run"
             default 30
             range 25 100
             help
-                The HC-SR04 needs about 25 ms between pings for old echoes to die out.
+                Time between pings. The HC-SR04 datasheet suggests 60 ms so old echoes
+                die out; 30 ms steers better and is usually fine with a hand above it.
+                Raise it if the drone twitches with no hand near.
     endmenu
 
     config HR_PIN_BUZZER
