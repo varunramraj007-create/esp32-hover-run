@@ -1,0 +1,14 @@
+boot 672b6366
+title dfd633b2
+menu cb88d797
+scores 877d94fb
+settings 3b863cb7
+calibrate 7cce4167
+run_cave acac8f37
+run_mine fcf74bbe
+run_lava 5d40190f
+hand_lost 009647f5
+countdown 9ad429a8
+pause 5c9b2eeb
+results e52a2228
+demo 681d56a8
