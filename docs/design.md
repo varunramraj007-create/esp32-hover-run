@@ -145,7 +145,7 @@ Boot (about 1.5 s, logo) → **title** → **run** (HUD: distance, battery count
   lines. Code that both projects need (fixed point, strip drawing, font/sprite tool, sound
   sequencer, save CRC, GIF/PNG writers, test harness) is **copied and adapted** from project 6;
   the two repos stay independent.
-- MIT licence. Local folder `D:\Linux\project7\hover-run`. GitHub repo (proposed
+- MIT licence. Local folder: the repo root. GitHub repo (proposed
   `esp32-hover-run`) created and pushed only with the owner's OK.
 
 ## 5. Approaches considered
@@ -260,7 +260,7 @@ lost; dwell select; the three zones; engine hum off by default; the 2,000 m × 2
 
 ## 9. Repo and delivery
 
-- Local repo: `D:\Linux\project7\hover-run` (`main` branch). Conventional Commits, like the
+- Local repo: this repository (`main` branch). Conventional Commits, like the
   earlier repos. CI like project 6 (host tests + tool checks + an autopilot replay, then the
   ESP-IDF build with the firmware uploaded).
 - GitHub `esp32-hover-run`, created and pushed only with the owner's OK.

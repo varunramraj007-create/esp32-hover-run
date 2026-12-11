@@ -29,6 +29,7 @@
 
 static const char *TAG = "hover";
 static game_t s_game;                  /* a few KB: keep it off the task stack */
+static uint16_t s_light;               /* last LDR level, for the log */
 
 typedef struct {
     int64_t since;
@@ -46,10 +47,10 @@ static void stats_add(stats_t *st, const display_stats_t *d, int64_t now)
     uint32_t n = st->frames ? st->frames : 1;
     uint64_t span = (uint64_t)(now - st->since);
     ESP_LOGI(TAG, "fps %" PRIu32 "  frame %.1f ms  draw %.1f ms  spi wait %.1f ms  "
-             "sonar %" PRIu32 "/s  hand %d mm  stack free %u",
+             "sonar %" PRIu32 "/s  hand %d mm  light %u  stack free %u",
              (uint32_t)(st->frames * 1000000ULL / span),
              st->frame_us / 1000.0 / n, st->render_us / 1000.0 / n, st->wait_us / 1000.0 / n,
-             (uint32_t)(sonar_take_count() * 1000000ULL / span), hand_mm(&s_game.hand),
+             (uint32_t)(sonar_take_count() * 1000000ULL / span), hand_mm(&s_game.hand), (unsigned)s_light,
              (unsigned)uxTaskGetStackHighWaterMark(NULL));
     *st = (stats_t){ .since = now };
 }
@@ -57,7 +58,7 @@ static void stats_add(stats_t *st, const display_stats_t *d, int64_t now)
 static void read_sensors(sense_t *s)
 {
     sonar_latest(&s->dist_mm, &s->fresh);
-    s->light = light_read();
+    s->light = s_light = light_read();
     s->motion = motion_read();
     s->boot = boot_read();
 }
@@ -121,7 +122,8 @@ void app_main(void)
     game_init(&s_game, &save, esp_random());
 
     ESP_ERROR_CHECK(motion_init());
-    ESP_ERROR_CHECK(light_init());
+    if (light_init() != ESP_OK)
+        ESP_LOGW(TAG, "light sensor unusable: swipes are off, rest your hand to pick");
     ESP_ERROR_CHECK(buzzer_init());
     ESP_ERROR_CHECK(display_init());
     ESP_ERROR_CHECK(sonar_init());

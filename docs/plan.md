@@ -4,7 +4,7 @@
 
 **Goal:** An original hand-wave cave-flying game for ESP32 + ST7789 + HC-SR04 + LDR + PIR + buzzer, also playable on the laptop in a Tk window, with fairness proven by test.
 
-**Architecture:** Pure C11 game core (`components/hover_core`, no ESP-IDF headers) holding sensor filtering, cave generation, the run, menus, sound, save and strip rendering; an ESP-IDF platform layer in `main/`; a laptop layer in `host/` (shared library + Python Tk window, and a scripted player that writes GIF/PNG). Project 6 (`D:\Linux\project6\gravity-courier`, abbreviated **P6** below) supplies code that is copied and adapted.
+**Architecture:** Pure C11 game core (`components/hover_core`, no ESP-IDF headers) holding sensor filtering, cave generation, the run, menus, sound, save and strip rendering; an ESP-IDF platform layer in `main/`; a laptop layer in `host/` (shared library + Python Tk window, and a scripted player that writes GIF/PNG). Project 6 ([esp32-gravity-courier](https://github.com/varunramraj007-create/esp32-gravity-courier), abbreviated **P6** below) supplies code that is copied and adapted.
 
 **Tech Stack:** C11, ESP-IDF 5.4.4 (`esp_lcd`, LEDC, `adc_oneshot`, GPIO ISR, `esp_timer`, NVS), gcc + make on WSL Ubuntu 24.04, Python 3 (stdlib only: tkinter, ctypes, unittest).
 
