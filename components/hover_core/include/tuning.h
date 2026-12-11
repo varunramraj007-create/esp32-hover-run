@@ -49,6 +49,12 @@
 #define DEMO_IDLE          5400
 #define COUNTDOWN_TICKS    180
 #define HAND_BACK_TICKS    10
+#define BOOT_TICKS         90           /* boot screen, 1.5 s */
+#define AWAY_TICKS         15           /* menus: hand gone this long = it left */
+#define HAND_GONE_QUIT     1800         /* 30 s of "Show your hand" ends the run */
+#define CAL_HOLD_TICKS     90           /* calibrate: hold still 1.5 s */
+#define CAL_STEADY_MM      10
+#define CRASH_SHOW_TICKS   40           /* explosion before the results panel */
 
 /* Swipe (LDR) */
 #define SWIPE_ARM_PCT      90
