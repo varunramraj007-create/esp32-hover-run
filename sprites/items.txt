@@ -1,0 +1,25 @@
+name: BATTERY
+...kk...
+.kkkkkk.
+.kllllk.
+.kllylk.
+.klyllk.
+.kyyyyk.
+.kllylk.
+.klyllk.
+.kllllk.
+.kkkkkk.
+---
+name: HAND
+...kkkk...
+..kttttk..
+..kttttk..
+..kttttk..
+kkkttttk..
+kttttttk..
+kttttttk..
+.ktttttk..
+..kttttk..
+..kttttk..
+..kkkkkk..
+..kddddk..

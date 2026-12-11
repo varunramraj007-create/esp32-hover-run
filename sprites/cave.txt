@@ -1,0 +1,59 @@
+name: WALL_CAVE
+bbtbbbkb
+btbbbbbb
+bbbbkbtb
+kbbbbbbb
+bbbtbbbk
+bbbbbbbb
+btbbbkbb
+bbbbtbbb
+---
+name: WALL_MINE
+ddsddddd
+dddddmdd
+sddddddd
+dddsdddd
+ddddddsd
+dmdddddd
+dddddsdd
+dsdddddd
+---
+name: WALL_LAVA
+kkrkkkkk
+kkokkkrk
+kkkrkkok
+krkkokkk
+kokkkrkk
+kkkkkokk
+krkkkkrk
+kkokkkkk
+---
+name: CRYSTAL_TIP
+...kk...
+..kmmk..
+..kmwk..
+.kmmwmk.
+.kmmwmk.
+kmmmwmmk
+kmmmwmmk
+kemmwmmk
+---
+name: CRYSTAL_BODY
+kemmwmmk
+kemmwmmk
+kemmwmmk
+kemwmmmk
+kemwmmmk
+kemmwmmk
+kemmwmmk
+kemmmwmk
+---
+name: BUBBLE
+..kkkk..
+.koooyk.
+korrooyk
+korrrook
+korrrrok
+korrrrok
+.korrok.
+..kkkk..
